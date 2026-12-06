@@ -4,5 +4,5 @@ export const AUTHOR = {
   linkedin: "https://www.linkedin.com/in/james-whittle-hall-b36b59131/" as string | null,
   github: "https://github.com/Jameswh91",
   repo: "https://github.com/Jameswh91/data_viz",
-  role: "product and delivery lead with a background in front-end QA",
+  role: "Senior Product Manager with a background in data analytics and engineering delivery",
 };
