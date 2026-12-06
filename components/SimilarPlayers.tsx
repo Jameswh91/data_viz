@@ -6,7 +6,7 @@ import { GRP_LABEL } from "@/lib/format";
 export interface Neighbour { id: number; name: string; team: string; grp: string; comps: string[]; sim: number; href: string | null; traits: string[] }
 
 export default function SimilarPlayers({ name, grp, traits, weak, rows, n }: { name: string; grp: string; traits: string[]; weak: string[]; rows: Neighbour[]; n: number }) {
-  const [same, setSame] = useState(false);
+  const [same, setSame] = useState(true);
   const shown = (same ? rows.filter((r) => r.grp === grp) : rows).slice(0, 8);
   return (
     <div className="fig">

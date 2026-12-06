@@ -21,7 +21,7 @@ POOLS = [
     ("AFCON 23", os.path.join(ROOT, "data-raw-intl", "afcon23")),
 ]
 MIN_MINUTES = 360
-K_NEIGHBOURS = 12
+K_NEIGHBOURS = 30
 
 # key, label, weight, kind ("count" -> sqrt per-90, "rate" -> as is, "pos" -> as is)
 FEATURES = [
