@@ -1,6 +1,7 @@
 import Link from "next/link";
 import MatchViz from "@/components/MatchViz";
-import { getMatch, getTournament } from "@/lib/data";
+import HomeEntries from "@/components/HomeEntries";
+import { getMatch, getPlayersFile, getPositions, getTournament } from "@/lib/data";
 
 export default function Home() {
   const t = getTournament();
@@ -8,6 +9,13 @@ export default function Home() {
   const xg = t.matches.reduce((a, m) => a + m.hxg + m.axg, 0);
   const shots = t.teams.reduce((a, x) => a + x.shots, 0);
   const final = getMatch(t.matches.find((m) => m.stage === "Final")!.id);
+  const spain = t.matches.filter((m) => m.home === "Spain" || m.away === "Spain").map((m) => {
+    const h = m.home === "Spain";
+    return { id: m.id, opp: h ? m.away : m.home, gf: h ? m.hs : m.as, ga: h ? m.as : m.hs, xf: h ? m.hxg : m.axg, xa: h ? m.axg : m.hxg };
+  });
+  const { players } = getPlayersFile();
+  const yamal = players.find((p) => p.name === "Lamine Yamal")!, williams = players.find((p) => p.name === "Nico Williams")!;
+  const cmpMetrics = getPositions().metrics.FW.filter((m) => ["xa", "shots", "prog_carries", "pressures"].includes(m.k));
   const cards = [
     { href: "/story", k: "Story", h: "Spain won everything. Should they have?", p: "A scroll-through of chance quality, finishing and the player behind it." },
     { href: "/matches", k: "Matches", h: "51 matches", p: "Shot maps with defender positions, xG race, stats and line-ups." },
@@ -30,6 +38,9 @@ export default function Home() {
           <div><div className="v">{shots.toLocaleString()}</div><div className="l">shots mapped</div></div>
           <div><div className="v">{xg.toFixed(0)}</div><div className="l">total xG</div></div>
         </div>
+      </section>
+      <section className="section" style={{ marginTop: 40 }}>
+        <HomeEntries spain={spain} final={final} a={yamal} b={williams} metrics={cmpMetrics} />
       </section>
       <section className="section">
         <div className="section-head"><div><div className="eyebrow">Featured</div><h2 style={{ marginTop: 10 }}>The Final, shot by shot</h2><p>Spain 2–1 England. Click any shot to see who was in the way.</p></div><Link href={`/matches/${final.id}`} className="muted" style={{ fontSize: 13, textDecoration: "underline" }}>Full match page →</Link></div>

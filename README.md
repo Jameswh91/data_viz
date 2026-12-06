@@ -10,7 +10,8 @@ Match, team and player visualisations of UEFA Euro 2024, plus a scroll-through d
 - `/matches`, `/matches/[id]` — shot maps with freeze-frame defender positions, xG race, stat bars, line-ups, pass networks, territory (field tilt, PPDA) and pressure heatmaps
 - `/teams`, `/teams/[slug]` — xG created vs conceded, finishing vs expectation, squad utilisation (rotation, minutes, subs), pressing, corner delivery
 - `/players/positions/[grp]` — defenders, midfielders, forwards, goalkeepers: ranked by an overall radar score or any single metric
-- `/players`, `/players/[id]` — goals vs xG, top creators, percentile radar, shot map, goalkeeper shot-stopping, player-style map and “players who play like…”
+- `/players/compare?a=…&b=…` — two same-position players on a percentile dot plot, with per-90 values
+- `/players`, `/players/[id]` — a computed key finding with annotated ranking, goals vs xG, top creators, percentile radar, shot map, goalkeeper shot-stopping, player-style map and “players who play like…”
 
 ## Run it
 ```bash

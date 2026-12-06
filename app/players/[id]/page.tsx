@@ -5,10 +5,12 @@ import { getGks, getPlayerDetail, getPlayersFile, getPositions, getSimilar, getT
 import { SLUG_OF } from "@/lib/positions";
 import SimilarPlayers from "@/components/SimilarPlayers";
 import GoalMouth from "@/components/GoalMouth";
-import { GRP_LABEL, METRIC_LABEL, dateLabel, signed } from "@/lib/format";
+import { GRP_LABEL, METRIC_LABEL, dateLabel, signed, surname } from "@/lib/format";
 import { slug } from "@/lib/slug";
 import Radar from "@/components/Radar";
 import TeamShots from "@/components/TeamShots";
+import InsightChart from "@/components/InsightChart";
+import { playerInsight } from "@/lib/insights";
 
 export function generateStaticParams() { return getPlayersFile().players.map((p) => ({ id: String(p.id) })); }
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -52,7 +54,12 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   const simP = sim.players.find((x) => x.id === p.id);
   const simById = new Map(sim.players.map((x) => [x.id, x]));
   const have = new Set(file.players.map((x) => x.id));
-  const neighbours = simP ? simP.nn.map(([nid, sc]) => { const q = simById.get(nid)!; return { id: q.id, name: q.name, team: q.team, grp: q.grp, comps: q.comps, sim: sc, href: have.has(q.id) ? `/players/${q.id}` : null, traits: q.traits.map((t) => t.label) }; }) : [];
+  const canCmp = (qid: number, qgrp: string) => !!pp?.pct && qgrp === p.grp && qid !== p.id && !!posFile.players[String(qid)]?.pct;
+  const neighbours = simP ? simP.nn.map(([nid, sc]) => { const q = simById.get(nid)!; return { id: q.id, name: q.name, team: q.team, grp: q.grp, comps: q.comps, sim: sc, href: have.has(q.id) ? `/players/${q.id}` : null, traits: q.traits.map((t) => t.label), cmp: canCmp(q.id, q.grp) ? `/players/compare?a=${p.id}&b=${q.id}` : null }; }) : [];
+  const ins = playerInsight(p, file.players, posFile, GRP_LABEL[p.grp]);
+  // Comparison entry points: the closest style matches who played here, plus the best-ranked same-position teammate.
+  const teammate = pp?.pct ? file.players.filter((x) => x.team === p.team && canCmp(x.id, x.grp)).sort((a, b) => posFile.players[String(a.id)].rank! - posFile.players[String(b.id)].rank!)[0] : undefined;
+  const cmpTargets = pp?.pct ? [...(teammate ? [{ id: teammate.id, name: teammate.name, why: "teammate" }] : []), ...neighbours.filter((n) => n.cmp).slice(0, 3).map((n) => ({ id: n.id, name: n.name, why: "similar style" }))].filter((t, i, a) => a.findIndex((u) => u.id === t.id) === i) : [];
   const best = pp?.pct ? [...pmetrics].sort((a, b) => pp.pct![b] - pp.pct![a]) : [];
   const gkLog = gk ? d.log.map((l) => { const ss = gk.shots.filter((x) => String(x[4]) === String(l.match)); const goals = ss.reduce((a, x) => a + x[2], 0); return { match: l.match, faced: ss.length, goals, saves: ss.length - goals }; }) : [];
   return (
@@ -61,9 +68,26 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
       <div className="eyebrow" style={{ marginTop: 24 }}><Link href={`/teams/${slug(p.team)}`}>{p.team}</Link> · {GRP_LABEL[p.grp]?.replace(/s$/, "")} · {p.apps} apps, {p.starts} starts</div>
       <h1 style={{ margin: "12px 0 8px" }}>{p.name}</h1>
       {p.full !== p.name && <div className="muted">{p.full}</div>}
+      {ins && (
+        <section className="insight" aria-label="Key finding">
+          <div>
+            <div className="eyebrow">Key finding</div>
+            <h2>{ins.headline}</h2>
+            <p className="ev">{ins.evidence}</p>
+            <details className="more"><summary>How this was chosen</summary><p>{ins.note}</p></details>
+          </div>
+          <div className="fig"><InsightChart ins={ins} title={`Most ${ins.label} at Euro 2024`} /></div>
+        </section>
+      )}
       <div className="stat-row" style={{ gridTemplateColumns: "repeat(6, 1fr)" }}>
         {(gk ? gkTiles : tiles).map(([l, v]) => <div key={l}><div className="v">{v}</div><div className="l">{l}</div></div>)}
       </div>
+      {cmpTargets.length > 0 && (
+        <div className="cmp-cta">
+          <span>Compare {surname(p.name)} with</span>
+          {cmpTargets.map((t) => <Link key={t.id} href={`/players/compare?a=${p.id}&b=${t.id}`} className="chip chip-hi">{t.name} <small>{t.why}</small></Link>)}
+        </div>
+      )}
       <div className="section split">
         <div className="fig">
           <h3 className="fig-title">{gk ? "How they rank" : `Profile vs other ${GRP_LABEL[p.grp].toLowerCase()}`}</h3>

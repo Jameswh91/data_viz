@@ -10,9 +10,9 @@ export const py = (x: number) => 120 - Math.max(x, 70);
 
 const LINE = "#3d3f43";
 
-export default function Pitch({ children, label }: { children?: ReactNode; label: string }) {
+export default function Pitch({ children, label, crop }: { children?: ReactNode; label: string; crop?: { h: number } }) {
   return (
-    <svg viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} role="img" aria-label={label} style={{ width: "100%", height: "auto", display: "block", touchAction: "manipulation" }}>
+    <svg viewBox={`${VB.x} ${VB.y} ${VB.w} ${crop?.h ?? VB.h}`} role="img" aria-label={label} style={{ width: "100%", height: "auto", display: "block", touchAction: "manipulation" }}>
       <g fill="none" stroke={LINE} strokeWidth={0.35}>
         <path d="M0 51 V0 H80 V51" />
         <path d="M18 0 V18 H62 V0" />

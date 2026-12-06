@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { GRP_LABEL } from "@/lib/format";
 
-export interface Neighbour { id: number; name: string; team: string; grp: string; comps: string[]; sim: number; href: string | null; traits: string[] }
+export interface Neighbour { id: number; name: string; team: string; grp: string; comps: string[]; sim: number; href: string | null; traits: string[]; cmp?: string | null }
 
 export default function SimilarPlayers({ name, grp, traits, weak, rows, n }: { name: string; grp: string; traits: string[]; weak: string[]; rows: Neighbour[]; n: number }) {
   const [same, setSame] = useState(true);
@@ -29,7 +29,7 @@ export default function SimilarPlayers({ name, grp, traits, weak, rows, n }: { n
             <div className="sim-name">
               {r.href ? <Link href={r.href} className="strong">{r.name}</Link> : <span className="strong">{r.name}</span>}
               <span className="muted"> · {r.team} · {r.grp}</span>
-              <div className="muted sim-sub">{r.comps.join(", ")}{r.traits.length ? ` · ${r.traits.slice(0, 2).join(", ")}` : ""}</div>
+              <div className="muted sim-sub">{r.comps.join(", ")}{r.traits.length ? ` · ${r.traits.slice(0, 2).join(", ")}` : ""}{r.cmp && <> · <Link href={r.cmp} className="sim-cmp" aria-label={`Compare ${name} with ${r.name}`}>Compare →</Link></>}</div>
             </div>
             <div className="sim-bar" aria-hidden><i style={{ width: `${r.sim}%` }} /></div>
             <div className="sim-val">{Math.round(r.sim)}</div>
