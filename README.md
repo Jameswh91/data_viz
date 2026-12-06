@@ -40,6 +40,16 @@ npm run dev
 ```
 `data/` is committed so the site builds without the raw download.
 
+## Tests
+```bash
+npm run build
+npx playwright install chromium   # once
+npm run test:e2e                  # 40 tests: desktop and phone
+```
+Smoke tests (every page loads, no console errors, no sideways scroll, navigation, 404, StatsBomb credit) and
+axe accessibility checks. Known accessibility issues are listed as a baseline in `tests/e2e/a11y.spec.ts`; any new
+serious or critical issue fails the build. CI runs the same on every pull request.
+
 ## Notes
 - Pitch coordinates are StatsBomb's 120×80; every team attacks towards x = 120.
 - Shoot-outs are excluded from xG / shot stats. Progressive passes/carries (≥25% closer to goal, ending past x=40)
