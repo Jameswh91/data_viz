@@ -26,7 +26,7 @@ export default function Home() {
         </div>
         <div className="stat-row">
           <div><div className="v">{t.matches.length}</div><div className="l">matches</div></div>
-          <div><div className="v">{goals}</div><div className="l">goals (excl. shoot-outs)</div></div>
+          <div><div className="v">{goals}</div><div className="l">goals (excl. shoot-outs; includes own goals)</div></div>
           <div><div className="v">{shots.toLocaleString()}</div><div className="l">shots mapped</div></div>
           <div><div className="v">{xg.toFixed(0)}</div><div className="l">total xG</div></div>
         </div>

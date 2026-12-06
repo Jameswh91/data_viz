@@ -34,7 +34,8 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
       <div className="eyebrow" style={{ marginTop: 24 }}>Group {team.group}</div>
       <h1 style={{ margin: "12px 0 12px" }}>{team.name}</h1>
       <p className="lede">
-        {team.gf} goals from {team.xgf.toFixed(1)} xG ({signed(team.gf - team.xgf)}), {team.ga} conceded from {team.xga.toFixed(1)} xG against ({signed(team.xga - team.ga)} saved vs expectation).
+        {team.gf} goals{team.ogf ? ` (${team.sgf} from shots, ${team.ogf} own goal${team.ogf > 1 ? "s" : ""} in their favour)` : ""} from {team.xgf.toFixed(1)} xG: {signed(team.sgf - team.xgf)} on goals from shots.
+        {" "}{team.ga} conceded{team.sga !== team.ga ? ` (${team.sga} from shots)` : ""} from {team.xga.toFixed(1)} xG against: {signed(team.xga - team.sga)} fewer than the chances suggest.
       </p>
       <div className="section split" style={{ marginTop: 32 }}>
         <div className="fig">

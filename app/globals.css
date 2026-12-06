@@ -168,10 +168,14 @@ select.input { min-width: 0; }
 .story-grid { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 48px; align-items: start; }
 .story-sticky { position: sticky; top: 76px; height: calc(100vh - 100px); display: flex; align-items: center; }
 .story-sticky > * { width: 100%; }
+.story-inline { display: none; }
 @media (max-width: 900px) {
+  /* on small screens each chart sits directly under its text: no sticky panel, no nested scrolling */
   .story-grid { grid-template-columns: 1fr; gap: 0; }
-  .story-sticky { order: -1; top: 56px; height: auto; padding: 12px 0; background: var(--bg); z-index: 5; }
-  .story-step { min-height: 62vh; }
+  .story-sticky { display: none; }
+  .story-step { display: block; min-height: 0; padding: 20px 0 36px; }
+  .story-step > div:first-child { max-width: none; }
+  .story-inline { display: block; margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
@@ -187,10 +191,6 @@ select.input { min-width: 0; }
 
 .brand { white-space: nowrap; }
 @media (max-width: 560px) { .hide-sm { display: none; } .wrap { padding: 0 16px; } .scoreboard { gap: 10px; } .goal-list { grid-template-columns: 1fr; } .goal-list .r { text-align: left; } }
-@media (max-width: 900px) {
-  .story-sticky .fig { min-height: 0 !important; padding: 14px; max-height: 58vh; overflow: auto; }
-  .story-step { align-items: flex-end; min-height: 80vh; padding-bottom: 8vh; }
-}
 .goal-list > div:empty { display: none; }
 
 /* similarity */
@@ -253,3 +253,21 @@ select.input { min-width: 0; }
 .zone-row .zs { grid-column: 1 / -1; font-size: 12px; }
 .board li.mini-def { grid-template-columns: 26px 52px minmax(0, 1fr) auto; }
 @media (max-width: 640px) { .board li.mini-def { grid-template-columns: 24px 44px minmax(0, 1fr) auto; } }
+
+/* shot focus */
+.shot-focus { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px 6px 12px; position: absolute; left: 6px; right: 6px; bottom: 6px; z-index: 4; }
+.shot-focus b { color: var(--text); font-weight: 600; }
+.shot-focus button { all: unset; cursor: pointer; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; background: var(--text); color: #0e0f10; }
+.shot-focus button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* states */
+.skel { background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%); background-size: 200% 100%; border-radius: 6px; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.btn-primary, .btn-ghost { all: unset; cursor: pointer; padding: 11px 18px; border-radius: 8px; font: 600 13.5px var(--sans); }
+.btn-primary { background: var(--accent); color: #0e0f10; }
+.btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
+.btn-primary:focus-visible, .btn-ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.about-list { padding-left: 1.1em; margin: 0; display: grid; gap: 10px; color: var(--text-2); }
+.about-list b { color: var(--text); }
+@media (max-width: 480px) { .nav .wrap { gap: 6px; } .nav ul { gap: 0; } .nav li a { padding: 8px 6px; font-size: 12.5px; } .brand { font-size: 12px; } }

@@ -8,7 +8,7 @@ export interface MatchSummary {
 }
 
 export interface TeamRow {
-  name: string; code: string; group: string; p: number; gf: number; ga: number; xgf: number; xga: number;
+  name: string; code: string; group: string; p: number; gf: number; ga: number; sgf: number; sga: number; ogf: number; xgf: number; xga: number;
   shots: number; shots_against: number; pass_pct: number; poss: number; pressures_pg: number;
   gp: number; gw: number; gdr: number; gl: number; ggf: number; gga: number; pts: number;
   reached: number; champion: boolean;

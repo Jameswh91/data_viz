@@ -295,6 +295,9 @@ for m in matches:
         a["p"] += 1
         a["gf"] += score[tn]
         a["ga"] += score[opp]
+        a["sgf"] += score[tn] - og_for[tn]      # goals scored from shots (own goals excluded) -> comparable with xG
+        a["sga"] += score[opp] - og_for[opp]
+        a["ogf"] += og_for[tn]
         a["xgf"] += ts[tn]["xg"]
         a["xga"] += ts[opp]["xg"]
         a["shots"] += ts[tn]["shots"]
@@ -377,7 +380,7 @@ for tn, a in T.items():
     pts = a["gw"] * 3 + a["gd"]
     teams.append({
         "name": tn, "code": CODES[tn], "group": TEAM_GROUP[tn],
-        "p": a["p"], "gf": a["gf"], "ga": a["ga"], "xgf": r(a["xgf"]), "xga": r(a["xga"]),
+        "p": a["p"], "gf": a["gf"], "ga": a["ga"], "sgf": a["sgf"], "sga": a["sga"], "ogf": a["ogf"], "xgf": r(a["xgf"]), "xga": r(a["xga"]),
         "shots": a["shots"], "shots_against": a["shots_against"],
         "pass_pct": r(100 * a["passes_ok"] / a["passes"], 1),
         "poss": r(a["poss_sum"] / a["p"], 1),

@@ -4,6 +4,7 @@ import "@fontsource-variable/inter-tight";
 import "./globals.css";
 import fs from "node:fs";
 import path from "node:path";
+import Link from "next/link";
 import Nav from "@/components/Nav";
 
 // StatsBomb's open-data terms ask for their logo from the Media Pack. Drop it in public/ as
@@ -26,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div style={{ maxWidth: 760 }}>
               Data provided by <a href="https://statsbomb.com" target="_blank" rel="noreferrer">StatsBomb</a> via its{" "}
               <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noreferrer">open data</a> (event data incl. xG and freeze-frames: UEFA Euro 2024, plus Euro 2020, World Cups 2018 and 2022, Copa América 2024 and AFCON 2023 for the player-similarity pool).
-              Progressive-action and percentile definitions are my own. An independent project, not affiliated with or endorsed by StatsBomb, UEFA, FIFA, CONMEBOL or CAF.
+              Progressive-action and percentile definitions are my own. An independent project (<Link href="/about" style={{ textDecoration: "underline" }}>about this project</Link>), not affiliated with or endorsed by StatsBomb, UEFA, FIFA, CONMEBOL or CAF.
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {logo && <img src={`/${logo}`} alt="StatsBomb" height={28} style={{ height: 28, width: "auto" }} />}

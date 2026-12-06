@@ -7,7 +7,7 @@ import type { TeamRow } from "@/lib/types";
 
 const COLS: { k: string; l: string; tip?: string }[] = [
   { k: "p", l: "P" }, { k: "gf", l: "GF" }, { k: "ga", l: "GA" }, { k: "xgf", l: "xGF" }, { k: "xga", l: "xGA" },
-  { k: "xgd", l: "xGD" }, { k: "xgdpg", l: "xGD/g" }, { k: "over", l: "Goals − xG" }, { k: "poss", l: "Poss%" },
+  { k: "xgd", l: "xGD" }, { k: "xgdpg", l: "xGD/g" }, { k: "over", l: "Shot goals − xG" }, { k: "poss", l: "Poss%" },
 ];
 
 const val = (t: TeamRow, k: string): number | string => {
@@ -15,7 +15,7 @@ const val = (t: TeamRow, k: string): number | string => {
     case "name": return t.name;
     case "xgd": return t.xgf - t.xga;
     case "xgdpg": return (t.xgf - t.xga) / t.p;
-    case "over": return t.gf - t.xgf;
+    case "over": return t.sgf - t.xgf;
     case "reached": return t.reached;
     default: return (t as unknown as Record<string, number>)[k];
   }
@@ -37,7 +37,7 @@ export default function TeamsTable({ teams }: { teams: TeamRow[] }) {
               <td className="l muted">{STAGES[t.reached] === "Group Stage" ? "Groups" : STAGES[t.reached]}</td>
               <td>{t.p}</td><td>{t.gf}</td><td>{t.ga}</td><td>{t.xgf.toFixed(1)}</td><td>{t.xga.toFixed(1)}</td>
               <td className="strong">{signed(t.xgf - t.xga)}</td><td>{signed((t.xgf - t.xga) / t.p, 2)}</td>
-              <td>{signed(t.gf - t.xgf)}</td><td>{t.poss.toFixed(0)}</td>
+              <td>{signed(t.sgf - t.xgf)}</td><td>{t.poss.toFixed(0)}</td>
             </tr>
           ))}
         </tbody>

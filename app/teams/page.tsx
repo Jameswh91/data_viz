@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Teams" };
 export default function TeamsPage() {
   const t = getTournament();
   const ppda = allPpda().sort((a, b) => a.ppda - b.ppda);
-  const over = [...t.teams].sort((a, b) => (b.gf - b.xgf) - (a.gf - a.xgf));
+  const over = [...t.teams].sort((a, b) => (b.sgf - b.xgf) - (a.sgf - a.xgf));
   return (
     <div className="wrap" style={{ paddingTop: 56 }}>
       <div className="eyebrow">24 teams</div>
@@ -25,8 +25,8 @@ export default function TeamsPage() {
         </div>
         <div className="fig">
           <h3 className="fig-title">Finishing vs expectation</h3>
-          <p className="fig-sub">Goals scored minus xG over the tournament. Biggest over- and under-performers.</p>
-          <Diverge rows={[...over.slice(0, 5), ...over.slice(-5)].map((x) => ({ label: x.name, v: x.gf - x.xgf }))} posLabel="Scored more than xG" negLabel="Scored fewer" />
+          <p className="fig-sub">Goals from shots minus xG over the tournament (own goals excluded, so it compares like with like). Totals, not rates: teams played between 3 and 7 games.</p>
+          <Diverge rows={[...over.slice(0, 5), ...over.slice(-5)].map((x) => ({ label: x.name, v: x.sgf - x.xgf }))} posLabel="Scored more than xG" negLabel="Scored fewer" />
         </div>
       </div>
       <div className="section split" style={{ marginTop: 16 }}>
@@ -52,7 +52,7 @@ export default function TeamsPage() {
         </div>
       </div>
       <div className="section">
-        <div className="section-head"><div><h2>Full table</h2><p>Sort any column. xGD = xG created minus xG conceded.</p></div></div>
+        <div className="section-head"><div><h2>Full table</h2><p>Sort any column. xGD = xG created minus xG conceded. GF and GA include own goals; “Shot goals − xG” counts only goals scored from shots, so it compares like with like.</p></div></div>
         <div className="card" style={{ padding: 8 }}><TeamsTable teams={t.teams} /></div>
       </div>
     </div>

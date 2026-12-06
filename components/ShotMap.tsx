@@ -81,12 +81,42 @@ export default function ShotMap({
     </>
   );
 
+  const renderShot = (s: MapShot) => {
+    const k = outcomeKind(s.out);
+    const r = radius(s.xg);
+    const cx = px(s.y), cy = py(s.x);
+    const isSel = s.id === selectedId;
+    const dim = !!sel && !isSel;
+    return (
+      <g key={s.id} tabIndex={0} role="button" aria-pressed={isSel} aria-label={`${s.player ?? "Shot"} ${s.min} minutes, xG ${s.xg.toFixed(2)}, ${OUT_LABEL[s.out] ?? s.out}`}
+        style={{ cursor: s.ff ? "pointer" : "default", outline: "none", opacity: dim ? 0.16 : 1, transition: "opacity .15s" }}
+        onPointerMove={(e) => show(e, tipContent(s))} onPointerLeave={hide}
+        onFocus={(e) => showEl(e.currentTarget, tipContent(s))} onBlur={hide}
+        onClick={() => onSelect?.(isSel ? null : s.id)}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect?.(isSel ? null : s.id); } else if (e.key === "Escape") onSelect?.(null); }}>
+        <circle cx={cx} cy={cy} r={Math.max(r + 1.6, 3)} fill="transparent" />
+        <circle cx={cx} cy={cy} r={r}
+          fill={k === "off" ? "none" : color} fillOpacity={k === "on" ? 0.4 : 1}
+          stroke={k === "goal" ? "var(--surface)" : color} strokeWidth={k === "goal" ? 0.55 : 0.5}
+          strokeOpacity={1} />
+        {isSel && <circle cx={cx} cy={cy} r={r + 1.1} fill="none" stroke="var(--accent)" strokeWidth={0.45} />}
+      </g>
+    );
+  };
+
   return (
     <div ref={ref} style={{ position: "relative" }}>
       {label ? <div style={{ font: "600 14px var(--sans)", marginBottom: 6 }}>{label}</div> : null}
+      {sel && (
+        <div className="shot-focus" role="status">
+          <span>{sel.ff ? "Defenders at the moment of" : "Selected:"} <b>{sel.player ?? "the shot"} {sel.min}'</b> ({sel.xg.toFixed(2)} xG)</span>
+          <button onClick={() => onSelect?.(null)} aria-label="Clear selected shot">Clear ✕</button>
+        </div>
+      )}
       <Pitch label={ariaLabel}>
+        {ordered.filter((s) => s.id !== selectedId).map((s) => renderShot(s))}
         {sel?.ff && (
-          <g>
+          <g style={{ pointerEvents: "none" }}>
             {sel.end && (
               <line x1={px(sel.y)} y1={py(sel.x)} x2={px(sel.end[1])} y2={py(sel.end[0])} stroke={color} strokeWidth={0.35} strokeDasharray="1 0.8" />
             )}
@@ -101,28 +131,8 @@ export default function ShotMap({
             ))}
           </g>
         )}
-        {ordered.map((s) => {
-          const k = outcomeKind(s.out);
-          const r = radius(s.xg);
-          const cx = px(s.y), cy = py(s.x);
-          const isSel = s.id === selectedId;
-          return (
-            <g key={s.id} tabIndex={0} role="button" aria-label={`${s.player ?? "Shot"} ${s.min} minutes, xG ${s.xg.toFixed(2)}, ${OUT_LABEL[s.out] ?? s.out}`}
-              style={{ cursor: s.ff ? "pointer" : "default", outline: "none" }}
-              onPointerMove={(e) => show(e, tipContent(s))} onPointerLeave={hide}
-              onFocus={(e) => showEl(e.currentTarget, tipContent(s))} onBlur={hide}
-              onClick={() => onSelect?.(isSel ? null : s.id)}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect?.(isSel ? null : s.id); } }}>
-              <circle cx={cx} cy={cy} r={Math.max(r + 1.6, 3)} fill="transparent" />
-              <circle cx={cx} cy={cy} r={r}
-                fill={k === "off" ? "none" : color} fillOpacity={k === "on" ? 0.4 : 1}
-                stroke={k === "goal" ? "var(--surface)" : color} strokeWidth={k === "goal" ? 0.55 : 0.5}
-                strokeOpacity={1} />
-              {isSel && <circle cx={cx} cy={cy} r={r + 1.1} fill="none" stroke="var(--accent)" strokeWidth={0.45} />}
-            </g>
-          );
-        })}
-        {labelGoals && goalLabels(shots).map((l) => (
+        {sel && renderShot(sel)}
+        {labelGoals && goalLabels(shots).filter((l) => !sel || l.id === sel.id).map((l) => (
           <text key={"l" + l.id} x={l.x} y={l.y} textAnchor={l.anchor} fontSize={LABEL_FS} fontWeight={600}
             style={{ fill: "var(--text)", paintOrder: "stroke", stroke: "var(--surface)", strokeWidth: 0.9 } as React.CSSProperties}>
             {l.text}
