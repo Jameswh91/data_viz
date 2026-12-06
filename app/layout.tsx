@@ -26,8 +26,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap" style={{ display: "flex", gap: 24, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
             <div style={{ maxWidth: 760 }}>
               Data provided by <a href="https://statsbomb.com" target="_blank" rel="noreferrer">Hudl StatsBomb</a> via its{" "}
-              <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noreferrer">open data</a> (event data incl. xG and freeze-frames: UEFA Euro 2024, plus Euro 2020, World Cups 2018 and 2022, Copa América 2024 and AFCON 2023 for the player-similarity pool).
-              Progressive-action and percentile definitions are my own. An independent project (<Link href="/about" style={{ textDecoration: "underline" }}>about this project</Link>), not affiliated with or endorsed by Hudl StatsBomb, UEFA, FIFA, CONMEBOL or CAF.
+              <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noreferrer">open data</a> (UEFA Euro 2024 and other tournaments; see <Link href="/about" style={{ textDecoration: "underline" }}>about the data</Link>).
+              Progressive-action and percentile definitions are my own. An independent project, not affiliated with or endorsed by Hudl StatsBomb, UEFA, FIFA, CONMEBOL or CAF.
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {logo && (
