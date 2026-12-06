@@ -9,6 +9,7 @@ Match, team and player visualisations of UEFA Euro 2024, plus a scroll-through d
 - `/story` — scrollytelling: *Spain won everything. Should they have?*
 - `/matches`, `/matches/[id]` — shot maps with freeze-frame defender positions, xG race, stat bars, line-ups, pass networks, territory (field tilt, PPDA) and pressure heatmaps
 - `/teams`, `/teams/[slug]` — xG created vs conceded, finishing vs expectation, squad utilisation (rotation, minutes, subs), pressing, corner delivery
+- `/players/positions/[grp]` — defenders, midfielders, forwards, goalkeepers: ranked by an overall radar score or any single metric
 - `/players`, `/players/[id]` — goals vs xG, top creators, percentile radar, shot map, goalkeeper shot-stopping, player-style map and “players who play like…”
 
 ## Run it
@@ -18,6 +19,7 @@ npm run fetch   # download raw StatsBomb JSON into data-raw/ (gitignored, ~150MB
 npm run data    # process into compact JSON in data/ (committed)
 python3 scripts/process_extras.py   # squads, pass networks, pressing, GK, corners
 bash scripts/fetch_intl.sh          # international pool for similarity (Euro 2020, WC 2018/22, Copa 24, AFCON 23)
+python3 scripts/positions.py        # position-specific radar metrics, percentiles and overall score
 python3 scripts/similarity.py       # needs numpy + scikit-learn; writes data/similar.json
 npm run dev
 ```

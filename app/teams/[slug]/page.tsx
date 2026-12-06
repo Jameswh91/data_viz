@@ -23,6 +23,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
   const ms = tour.matches.filter((m) => m.home === team.name || m.away === team.name);
   const full = ms.map((m) => getMatch(m.id));
   const shots = full.flatMap((m) => m.shots.filter((s) => s.team === team.name).map((s) => ({ ...s, match: String(m.id) })));
+  const shotsAgainst = full.flatMap((m) => m.shots.filter((s) => s.team !== team.name).map((s) => ({ ...s, match: String(m.id) })));
   const players = getPlayersFile().players.filter((p) => p.team === team.name).sort((a, b) => b.min - a.min).slice(0, 12);
   const maxXg = Math.max(...ms.flatMap((m) => [m.hxg, m.axg]), 0.5);
   return (
@@ -56,7 +57,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
           })}
         </div>
         <div className="fig">
-          <TeamShots shots={shots} />
+          <TeamShots shotsFor={shots} shotsAgainst={shotsAgainst} team={team.name} games={ms.length} conceded={team.ga} />
         </div>
       </div>
       {(() => {

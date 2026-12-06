@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { slug } from "./slug";
-import type { GkRow, SimilarFile, MatchExtras, MatchFull, PlayerDetail, PlayersFile, Squads, Tournament } from "./types";
+import type { GkRow, PositionsFile, SimilarFile, MatchExtras, MatchFull, PlayerDetail, PlayersFile, Squads, Tournament } from "./types";
 
 const DIR = path.join(process.cwd(), "data");
 const read = <T,>(...p: string[]): T => JSON.parse(fs.readFileSync(path.join(DIR, ...p), "utf8")) as T;
@@ -25,3 +25,6 @@ export const getExtras = (id: string | number) => read<MatchExtras>("extras", `$
 
 let _sim: SimilarFile | undefined;
 export const getSimilar = () => (_sim ??= read<SimilarFile>("similar.json"));
+
+let _pos: PositionsFile | undefined;
+export const getPositions = () => (_pos ??= read<PositionsFile>("positions.json"));

@@ -16,7 +16,7 @@ export default function Radar({ metrics, pct, per90, group, n }: {
   const tip = (m: string) => (<>
     <div className="t-name">{METRIC_LABEL[m]}</div>
     <div className="t-row"><span className="muted">Percentile</span><b>{pct[m]}</b></div>
-    <div className="t-row"><span className="muted">Per 90</span><b>{per90[m].toFixed(2)}</b></div>
+    <div className="t-row"><span className="muted">{m === "pass_pct" ? "Rate" : "Per 90"}</span><b>{m === "pass_pct" ? per90[m].toFixed(1) + "%" : per90[m].toFixed(2)}</b></div>
   </>);
   return (
     <div ref={ref} style={{ position: "relative", maxWidth: 440, margin: "0 auto" }}>

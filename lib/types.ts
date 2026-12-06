@@ -97,3 +97,8 @@ export interface SimPlayer {
   traits: Trait[]; weak: Trait[]; nn: [number, number][];
 }
 export interface SimilarFile { features: { k: string; label: string }[]; players: SimPlayer[]; min_minutes: number; matches: number; pool: string[] }
+
+/* ---------- position pages ---------- */
+export interface PosMetric { k: string; label: string; rate: boolean }
+export interface PosPlayer { per90: Record<string, number>; pct?: Record<string, number>; score?: number; rank?: number }
+export interface PositionsFile { min_minutes: number; metrics: Record<"DF" | "MF" | "FW", PosMetric[]>; players: Record<string, PosPlayer> }

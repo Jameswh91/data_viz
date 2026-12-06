@@ -13,4 +13,6 @@ export const GRP_LABEL: Record<string, string> = { GK: "Goalkeepers", DF: "Defen
 export const METRIC_LABEL: Record<string, string> = {
   npxg: "Non-pen xG", shots: "Shots", xa: "xA", prog_passes: "Prog. passes", prog_carries: "Prog. carries",
   dribbles: "Dribbles won", pressures: "Pressures", def_actions: "Def. actions",
+  tackles: "Tackles won", interceptions: "Interceptions", clearances: "Clearances", blocks: "Blocks", aerials_won: "Aerial duels won",
+  pass_pct: "Pass accuracy", passes_into_box: "Passes into box", recoveries: "Ball recoveries", key_passes: "Key passes", receipts_box: "Box receptions",
 };
