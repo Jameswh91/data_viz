@@ -63,9 +63,8 @@ serious or critical issue fails the build. CI runs the same on every pull reques
   *style*, not quality, and goalkeepers are excluded.
 
 ## Attribution
-Data © StatsBomb, used under their open-data licence, which requires crediting StatsBomb as the source
+Data © Hudl StatsBomb, used under their open-data licence, which requires crediting StatsBomb as the source
 (and using their logo when publishing). Check the [licence terms](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf)
 before sharing publicly.
 
-**Logo:** download the StatsBomb logo from their [Media Pack](https://statsbomb.com/media-pack/) and save it as
-`public/statsbomb-logo.svg` (or `.png`). The site footer shows it automatically when the file exists.
+**Logo:** the Hudl StatsBomb logo lives at `public/statsbomb-logo.png` (from their [Media Pack](https://statsbomb.com/media-pack/)). The site footer shows it, linked to statsbomb.com. Swap the file (`.svg` or `.png`) to update it.
