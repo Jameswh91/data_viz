@@ -24,12 +24,16 @@ export default function PlayerMap({ points }: { points: MapPoint[] }) {
   const [only24, setOnly24] = useState(true);
   const [hot, setHot] = useState<number | null>(null);
   const [q, setQ] = useState("");
+  const [off, setOff] = useState<Set<string>>(new Set());
+  const toggleGrp = (g: string) => setOff((o) => { const n = new Set(o); if (n.has(g)) n.delete(g); else n.add(g); return n; });
 
-  const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
+  const vis = useMemo(() => points.filter((p) => (!only24 || p.euro24) && !off.has(p.grp)), [points, only24, off]);
+  // zoom to whatever is currently shown, so filtering by position spreads the points out
+  const ext = vis.length ? vis : points;
+  const xs = ext.map((p) => p.x), ys = ext.map((p) => p.y);
   const sx = scaleLinear().domain([Math.min(...xs), Math.max(...xs)]).range([PAD, W - PAD]);
   const sy = scaleLinear().domain([Math.min(...ys), Math.max(...ys)]).range([PAD, H - PAD]);
 
-  const vis = useMemo(() => points.filter((p) => !only24 || p.euro24), [points, only24]);
   const match = q.trim().length > 1 ? new Set(points.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase())).map((p) => p.id)) : null;
 
   // label the busiest Euro 2024 players so the map reads without hovering
@@ -40,7 +44,7 @@ export default function PlayerMap({ points }: { points: MapPoint[] }) {
     const items = vis.filter((p) => ids.has(p.id)).map((p) => ({ id: String(p.id), x: sx(p.x), y: sy(p.y), text: p.name.split(" ").slice(-1)[0], r: 5 }));
     return { items, placed: placeLabels(items, 11, { w: W, h: H }) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vis, match, only24]);
+  }, [vis, match, only24, off]);
 
   const tipFor = (p: MapPoint) => (
     <>
@@ -54,11 +58,12 @@ export default function PlayerMap({ points }: { points: MapPoint[] }) {
   return (
     <div ref={ref} style={{ position: "relative" }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", marginBottom: 12 }}>
-        <div className="legend" style={{ margin: 0 }}>
+        <div className="pick" role="group" aria-label="Positions shown" style={{ margin: 0 }}>
           {(["DF", "MF", "FW"] as const).map((g) => (
-            <span key={g}>
-              <svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden><Mark g={g} cx={0} cy={0} r={5.5} /></svg>{NAME[g]}
-            </span>
+            <button key={g} aria-pressed={!off.has(g)} onClick={() => toggleGrp(g)} title={off.has(g) ? `Show ${NAME[g].toLowerCase()}` : `Hide ${NAME[g].toLowerCase()}`}
+              style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+              <svg width="12" height="12" viewBox="-7 -7 14 14" aria-hidden><Mark g={g} cx={0} cy={0} r={5.5} /></svg>{NAME[g]}
+            </button>
           ))}
         </div>
         <div className="seg" role="group" aria-label="Which players">

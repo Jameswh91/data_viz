@@ -241,3 +241,15 @@ select.input { min-width: 0; }
 .rank-list .muted { text-align: right; }
 .board li.no-radar { grid-template-columns: 26px minmax(0, 1.3fr) minmax(0, 1fr) minmax(90px, auto); }
 @media (max-width: 640px) { .board li.no-radar { grid-template-columns: 22px minmax(0, 1fr) auto; } }
+
+/* team defence */
+.zone-list { display: grid; gap: 16px; margin-top: 14px; }
+.zone-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
+.zone-row .zl { font-size: 13.5px; font-weight: 500; }
+.zone-row .zv { font-size: 13px; text-align: right; }
+.zone-row .zb { grid-column: 1 / -1; position: relative; height: 10px; background: var(--surface-2); border-radius: 5px; }
+.zone-row .zb i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--s2); border-radius: 5px; min-width: 3px; }
+.zone-row .zb u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); text-decoration: none; border-radius: 1px; }
+.zone-row .zs { grid-column: 1 / -1; font-size: 12px; }
+.board li.mini-def { grid-template-columns: 26px 52px minmax(0, 1fr) auto; }
+@media (max-width: 640px) { .board li.mini-def { grid-template-columns: 24px 44px minmax(0, 1fr) auto; } }

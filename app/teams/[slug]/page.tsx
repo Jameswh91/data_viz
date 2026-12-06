@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getMatch, getPlayersFile, getSquads, getTournament, teamBySlug } from "@/lib/data";
+import { getMatch, getPlayersFile, getSquads, getTournament, teamBySlug, getGks, getPositions } from "@/lib/data";
 import SquadMatrix from "@/components/SquadMatrix";
 import SubTimings from "@/components/SubTimings";
 import Heatmap, { RampLegend } from "@/components/Heatmap";
@@ -10,6 +10,8 @@ import { teamExtras } from "@/lib/aggregate";
 import { slug } from "@/lib/slug";
 import { dateLabel, signed } from "@/lib/format";
 import TeamShots from "@/components/TeamShots";
+import MiniRadar from "@/components/MiniRadar";
+import { zoneAverages, zoneCounts } from "@/lib/defence";
 
 export function generateStaticParams() { return getTournament().teams.map((t) => ({ slug: slug(t.name) })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -60,6 +62,78 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
           <TeamShots shotsFor={shots} shotsAgainst={shotsAgainst} team={team.name} games={ms.length} conceded={team.ga} />
         </div>
       </div>
+      {(() => {
+        const pos = getPositions();
+        const dm = pos.metrics.DF;
+        const zones = zoneCounts(shotsAgainst), avgs = zoneAverages();
+        const g = ms.length;
+        const cleanSheets = ms.filter((m) => (m.home === team.name ? m.as : m.hs) === 0).length;
+        const rankXga = [...tour.teams].sort((a, b) => a.xga / a.p - b.xga / b.p).findIndex((t) => t.name === team.name) + 1;
+        const inBox = shotsAgainst.filter((x) => !x.pen && x.x >= 102 && x.y >= 18 && x.y <= 62).length;
+        const nonPen = shotsAgainst.filter((x) => !x.pen).length;
+        const maxPg = Math.max(...zones.map((z, i) => Math.max(z.n / g, avgs[i].perGame)), 0.5);
+        const all = getPlayersFile().players.filter((p) => p.team === team.name);
+        const defs = all.filter((p) => p.grp === "DF" && pos.players[p.id]?.pct).sort((a, b) => pos.players[b.id].score! - pos.players[a.id].score!).slice(0, 5);
+        const keepers = getGks().filter((k) => k.team === team.name && k.faced > 0).sort((a, b) => b.shots_all - a.shots_all);
+        return (
+          <div className="section">
+            <div className="section-head"><div><h2>Defence</h2>
+              <p>{rankXga} of {tour.teams.length} on xG conceded per game. Where the chances came from, and who was defending them. Penalties are left out of the zones.</p></div></div>
+            <div className="stat-row" style={{ marginTop: 0 }}>
+              <div><div className="v">{(team.xga / team.p).toFixed(2)}</div><div className="l">xG conceded per game (rank {rankXga})</div></div>
+              <div><div className="v">{(shotsAgainst.length / g).toFixed(1)}</div><div className="l">shots faced per game</div></div>
+              <div><div className="v">{cleanSheets}</div><div className="l">clean sheet{cleanSheets === 1 ? "" : "s"} in {g}</div></div>
+              <div><div className="v">{nonPen ? Math.round((100 * inBox) / nonPen) : 0}%</div><div className="l">of shots faced from inside the box</div></div>
+            </div>
+            <div className="split" style={{ marginTop: 16 }}>
+              <div className="fig">
+                <h3 className="fig-title">Where the chances came from</h3>
+                <p className="fig-sub">Shots faced per game by zone. The tick is the tournament average for a team.</p>
+                <div className="zone-list">
+                  {zones.map((z, i) => {
+                    const pg = z.n / g, av = avgs[i].perGame;
+                    return (
+                      <div key={z.k} className="zone-row">
+                        <div className="zl">{z.label}</div>
+                        <div className="zb" aria-hidden><i style={{ width: `${(pg / maxPg) * 100}%` }} /><u style={{ left: `${(av / maxPg) * 100}%` }} /></div>
+                        <div className="zv num"><b>{pg.toFixed(1)}</b> <span className="muted">vs {av.toFixed(1)}</span></div>
+                        <div className="zs muted">{z.n} shots, {z.xg.toFixed(2)} xG, {z.goals} goal{z.goals === 1 ? "" : "s"}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="fig-note">Bar = {team.name} per game; tick = tournament average. Switch the shot map above to “Shots against” to see every attempt and where the defenders stood.</p>
+              </div>
+              <div className="fig">
+                <h3 className="fig-title">Who did the defending</h3>
+                <p className="fig-sub">{team.name}’s top defenders on the <Link href="/players/positions/defenders" style={{ textDecoration: "underline" }}>defender radar score</Link>, and their goalkeeper{keepers.length > 1 ? "s" : ""}.</p>
+                <ol className="board" style={{ marginTop: 6 }}>
+                  {defs.map((p, i) => {
+                    const x = pos.players[p.id];
+                    const top = [...dm].sort((a, b) => x.pct![b.k] - x.pct![a.k])[0];
+                    return (
+                      <li key={p.id} className="mini-def">
+                        <span className="rk num">{i + 1}</span>
+                        <MiniRadar values={dm.map((m) => x.pct![m.k])} />
+                        <div className="nm"><Link href={`/players/${p.id}`} className="strong">{p.name}</Link><div className="muted" style={{ fontSize: 12 }}>{p.min} min · best: {top.label.toLowerCase()} ({x.pct![top.k]})</div></div>
+                        <div className="val num"><b>{x.score!.toFixed(1)}</b></div>
+                      </li>
+                    );
+                  })}
+                  {keepers.map((k) => (
+                    <li key={k.id} className="mini-def">
+                      <span className="rk num">GK</span><span />
+                      <div className="nm"><Link href={`/players/${k.id}`} className="strong">{k.name}</Link><div className="muted" style={{ fontSize: 12 }}>{k.saves} saves, {k.goals} conceded from {k.faced} on target</div></div>
+                      <div className="val num"><b>{k.prevented > 0 ? "+" : k.prevented < 0 ? "−" : ""}{Math.abs(k.prevented).toFixed(1)}</b></div>
+                    </li>
+                  ))}
+                </ol>
+                <p className="fig-note">Defenders: overall radar score (50 is typical among 107 defenders with 180+ minutes). Goalkeeper: xG faced minus goals conceded. Defenders’ numbers are volume measures: a busy defence inflates them.</p>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
       {(() => {
         const sq = getSquads()[team.name];
         const m = sq.metrics;
