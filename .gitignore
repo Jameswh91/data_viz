@@ -5,3 +5,5 @@ next-env.d.ts
 *.tsbuildinfo
 linkedin/
 data-raw-intl
+playwright-report
+test-results

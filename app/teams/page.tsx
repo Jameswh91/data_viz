@@ -62,7 +62,7 @@ export default function TeamsPage() {
 function PpdaBars({ rows }: { rows: { name: string; champion: boolean; ppda: number }[] }) {
   const max = Math.max(...rows.map((r) => r.ppda));
   return (
-    <div role="list" style={{ columnCount: 2, columnGap: 40 }}>
+    <div role="list" className="cols-2">
       {rows.map((r, i) => (
         <div key={r.name} role="listitem" aria-label={`${i + 1}. ${r.name} ${r.ppda.toFixed(1)}`} style={{ display: "grid", gridTemplateColumns: "22px 112px 1fr 40px", gap: 8, alignItems: "center", padding: "4px 0", fontSize: 13, breakInside: "avoid" }}>
           <span className="num muted" style={{ fontSize: 11 }}>{i + 1}</span>
