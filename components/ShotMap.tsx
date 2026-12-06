@@ -66,8 +66,11 @@ export default function ShotMap({
   shots: MapShot[]; color: string; label?: string; selectedId?: string | null;
   onSelect?: (id: string | null) => void; labelGoals?: boolean; ariaLabel: string;
 }) {
-  const { ref, show, showEl, hide, el } = useTip();
+  const { ref, show: showTip, showEl: showElTip, hide, el } = useTip();
   const sel = shots.find((s) => s.id === selectedId);
+  // While a shot is selected its details sit below the pitch, and hover tips would cover the player positions.
+  const show: typeof showTip = (e, c) => { if (!sel) showTip(e, c); };
+  const showEl: typeof showElTip = (e, c) => { if (!sel) showElTip(e, c); };
   // draw big-xG last so they sit on top; selected topmost
   const ordered = [...shots].sort((a, b) => a.xg - b.xg);
 
@@ -107,12 +110,6 @@ export default function ShotMap({
   return (
     <div ref={ref} style={{ position: "relative" }}>
       {label ? <div style={{ font: "600 14px var(--sans)", marginBottom: 6 }}>{label}</div> : null}
-      {sel && (
-        <div className="shot-focus" role="status">
-          <span>{sel.ff ? "Defenders at the moment of" : "Selected:"} <b>{sel.player ?? "the shot"} {sel.min}'</b> ({sel.xg.toFixed(2)} xG)</span>
-          <button onClick={() => onSelect?.(null)} aria-label="Clear selected shot">Clear ✕</button>
-        </div>
-      )}
       <Pitch label={ariaLabel}>
         {ordered.filter((s) => s.id !== selectedId).map((s) => renderShot(s))}
         {sel?.ff && (
@@ -139,6 +136,15 @@ export default function ShotMap({
           </text>
         ))}
       </Pitch>
+      {sel && (
+        <div className="shot-focus" role="status">
+          <div>
+            <div><b>{sel.player ?? "Shot"} {sel.min}'</b> · {sel.xg.toFixed(2)} xG · {OUT_LABEL[sel.out] ?? sel.out}</div>
+            <div className="muted">{sel.pen ? "Penalty" : sel.type}, {sel.body.toLowerCase()}.{sel.ff ? " Filled = teammates, hollow = opposition, square = goalkeeper." : ""}</div>
+          </div>
+          <button onClick={() => onSelect?.(null)} aria-label="Clear selected shot">Clear ✕</button>
+        </div>
+      )}
       {el}
     </div>
   );

@@ -29,9 +29,11 @@ function stepsFor(p: Props) {
   const rk = (n: number) => p.ranking[n];
   return [
     { eyebrow: "01 · The result", h: "Seven games. Seven wins.", p: <>Spain won all seven matches on the way to the title. Bars show goals scored by each side.</> },
-    { eyebrow: "02 · The twist", h: `…but behind on xG in ${behind.length === 3 ? "three" : behind.length} of them.`, p: <>The white tick is expected goals: how many the chances were worth. Spain’s were rated lower than their opponents’ against {behind.map((r) => r.opp).join(", ").replace(/, ([^,]*)$/, " and $1")}. The gaps were modest: {f2(gap("Croatia"))} against Croatia ({f2(gap("Croatia") - 0.78)} once a saved penalty worth 0.78 is set aside), {f2(gap("France"))} against France, and {f2(gap("Germany"))} against Germany, which is effectively level.</> },
+    { eyebrow: "02 · The twist", h: `…but behind on xG in ${behind.length === 3 ? "three" : behind.length} of them.`, p: <>The white tick is expected goals: how many the chances were worth. Spain’s were rated lower than their opponents’ against {behind.map((r) => r.opp).join(", ").replace(/, ([^,]*)$/, " and $1")}. The gaps were modest.</>,
+      more: <>Gaps in xG: {f2(gap("Croatia"))} against Croatia ({f2(gap("Croatia") - 0.78)} once a saved penalty worth 0.78 is set aside), {f2(gap("France"))} against France, and {f2(gap("Germany"))} against Germany, which is effectively level.</> },
     { eyebrow: "03 · The ranking", h: `Fourth on chance quality, in a tight pack.`, p: <>Rank teams by xG created minus xG conceded, per game: {rk(0).name} ({"+" + f2(rk(0).v)}) and {rk(1).name} ({"+" + f2(rk(1).v)}) lead, and Spain ({"+" + f2(p.ranking[sp].v)}) sit with {rk(2).name} ({"+" + f2(rk(2).v)}) and {rk(4).name} ({"+" + f2(rk(4).v)}). This ranks chance quality over three to seven matches against different opponents, not overall team quality.</> },
-    { eyebrow: "04 · The gap", h: "What closed it: the biggest surplus of goals over xG.", p: <>Spain scored {f.sgf} goals from shots against {f1(f.xgf)} xG: {"+" + f1(f.surplus)}, the largest surplus of any team{f.ogf ? ` (a 15th goal was an own goal, which has no shot)` : ""}. Per game that is {f2(f.perGame)}{f.rateLeader ? `, a rate ${f.rateLeader.name} beat (${f2(f.rateLeader.perGame)} over ${f.rateLeader.games} games)` : ""}. At the other end they conceded {f.sga} from shots against {f1(f.xga)} xG against, {f1(f.saved)} fewer than expected. Part skill, part variance.</> },
+    { eyebrow: "04 · The gap", h: "What closed it: the biggest surplus of goals over xG.", p: <>Spain scored {f.sgf} goals from shots against {f1(f.xgf)} xG: {"+" + f1(f.surplus)}, the largest surplus of any team. At the other end they conceded {f.sga} from shots against {f1(f.xga)} xG against, {f1(f.saved)} fewer than expected. Part skill, part variance.</>,
+      more: <>Per game the finishing surplus is {f2(f.perGame)}{f.rateLeader ? `, a rate ${f.rateLeader.name} beat (${f2(f.rateLeader.perGame)} over ${f.rateLeader.games} games)` : ""}.{f.ogf ? " Spain’s 15th goal was an own goal, which has no shot, so it is left out of the comparison." : ""}</> },
     { eyebrow: "05 · The engine", h: "Lamine Yamal made the chances.", p: <>Four assists and 2.15 expected assists, the most of anyone at the tournament, and a profile in the top 10% among forwards for progressive passing and carrying.</> },
     { eyebrow: "06 · The counter-argument", h: "In the Final, they were simply better.", p: <>Against England, Spain created 1.79 xG to 0.73 and led the race for most of the game. One match settles nothing on its own, but it fits: not dominant throughout, and better when it mattered most.</> },
   ];
@@ -80,6 +82,7 @@ export default function StoryScroller(p: Props) {
               <div className="eyebrow" style={{ marginBottom: 12 }}>{s.eyebrow}</div>
               <h3>{s.h}</h3>
               <p className="muted" style={{ marginBottom: 0 }}>{s.p}</p>
+              {"more" in s && s.more && <details className="more"><summary>The detail</summary><p>{s.more}</p></details>}
             </div>
             <div className="story-inline fig">{panel(i)}</div>
           </section>

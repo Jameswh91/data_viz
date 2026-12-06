@@ -20,10 +20,15 @@ export default function About() {
         Spain won all seven games at Euro 2024. Did the chances say the same? This site started as that question and grew into an explorer for every match, team and player of the tournament.
       </p>
 
+      <p className="byline">
+        By <b>{AUTHOR.name ?? "the author"}</b>, {AUTHOR.role}
+        {AUTHOR.linkedin && <>{" · "}<a href={AUTHOR.linkedin} target="_blank" rel="noreferrer">LinkedIn</a></>}
+        {" · "}<a href={AUTHOR.github} target="_blank" rel="noreferrer">GitHub</a>
+      </p>
+
       <H>Who built it</H>
       <p>
-        {AUTHOR.name ? <b>{AUTHOR.name}</b> : "I"}{AUTHOR.name ? ", " : " am a "}{AUTHOR.role}.
-        {" "}I wanted a project that shows how I think about data products: start with a question, be exact about what the numbers do and don’t say, and design for the person reading.
+        I’m {AUTHOR.name ?? "a"}, a {AUTHOR.role}. I wanted a project that shows how I think about data products: start with a question, be exact about what the numbers do and don’t say, and design for the person reading.
         I set the brief and made the product and analysis decisions, and checked the results. It was built with Claude Code, Anthropic’s coding assistant, which wrote much of the code; the review and corrections below are part of the work.
       </p>
       <p className="muted">
@@ -52,6 +57,8 @@ export default function About() {
         <li><b>PPDA.</b> Passes the opposition makes in their own 60% of the pitch, divided by the team’s defensive actions in that same area (lower = more aggressive pressing).</li>
         <li><b>Goalkeeper “xG faced minus goals conceded”.</b> Counts every shot the opposition took while the keeper was on the pitch, not only shots on target.</li>
         <li><b>Position radars and overall score.</b> Eight metrics per position, each a percentile among same-position players with 180+ minutes; the overall score is their average. The sets are my choice and are volume-based, so they describe activity and style, not who was best.</li>
+        <li><b>Key finding on player pages.</b> Computed, not hand-written: of {14} tournament totals (goals, expected assists, key passes, progressive carries and so on), the page leads with the one where the player ranks highest, if that is top three among outfield players. Totals reward minutes, so the page says how many minutes were played.</li>
+        <li><b>Player comparison.</b> Two players in the same position, on that position’s eight measures: percentile among same-position players with 180+ minutes, with the per-90 figure alongside. The gap summary is calculated from those percentiles.</li>
         <li><b>Player similarity.</b> 28 per-90 style features, standardised and compared by Euclidean distance among {sim.players.length} outfield players with 360+ minutes; the 0–100 score rescales that distance (100 identical, 0 a typical pair). The map is a t-SNE projection. It measures style, not quality.</li>
       </ul>
 
