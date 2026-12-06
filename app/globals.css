@@ -14,9 +14,9 @@
   --s3: #00a888;            /* slot 3 */
   --mute: #6f7073;          /* de-emphasised marks */
   --good: #0aac23;
-  --serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --serif: "Inter Tight Variable", "Inter Variable", system-ui, sans-serif; /* display / headings */
   --sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --mono: "Inter Variable", system-ui, sans-serif; /* numbers + small caps labels: Inter with tabular figures */
   --max: 1160px;
 }
 * { box-sizing: border-box; }
@@ -30,8 +30,8 @@ a { color: inherit; text-decoration: none; }
 a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px;
 }
-h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.015em; line-height: 1.08; margin: 0; }
-h1 { font-size: clamp(2.4rem, 6vw, 4.6rem); font-variation-settings: "opsz" 144; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; margin: 0; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.6rem); }
 h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); }
 h3 { font-size: 1.15rem; letter-spacing: -0.005em; }
 p { margin: 0 0 1em; }

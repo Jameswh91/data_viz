@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
-import "@fontsource-variable/fraunces";
-import "@fontsource/jetbrains-mono/500.css";
-import "@fontsource/jetbrains-mono/700.css";
+import "@fontsource-variable/inter-tight";
 import "./globals.css";
 import fs from "node:fs";
 import path from "node:path";
