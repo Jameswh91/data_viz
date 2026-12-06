@@ -60,6 +60,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     <div className="wrap" style={{ paddingTop: 40 }}>
       <Link href="/matches" className="muted" style={{ fontSize: 13 }}>← All matches</Link>
       <div className="eyebrow" style={{ marginTop: 24 }}>{m.group ? `Group ${m.group}` : m.stage} · {dateLabel(m.date)} · {m.stadium}</div>
+      <h1 className="sr-only">{m.home} {m.hs}–{m.as} {m.away}</h1>
       <div className="scoreboard">
         <div className="team"><Link href={`/teams/${m.home.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>{m.home}</Link></div>
         <div className="score">{m.hs}–{m.as}{m.pens && <small>{m.pens[0]}–{m.pens[1]} pens</small>}{m.end > 95 && !m.pens && <small>after extra time</small>}{m.end > 95 && m.pens && <small style={{ marginTop: 0 }}>after extra time</small>}</div>
