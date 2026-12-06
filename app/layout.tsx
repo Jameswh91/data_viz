@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/fraunces";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/700.css";
+import "./globals.css";
+import fs from "node:fs";
+import path from "node:path";
+import Nav from "@/components/Nav";
+
+// StatsBomb's open-data terms ask for their logo from the Media Pack. Drop it in public/ as
+// statsbomb-logo.svg (or .png) and it appears in the footer automatically.
+const logo = ["svg", "png"].map((e) => `statsbomb-logo.${e}`).find((f) => fs.existsSync(path.join(process.cwd(), "public", f)));
+
+export const metadata: Metadata = {
+  title: { default: "Euro 2024 — Data Stories", template: "%s · Euro 2024 Data" },
+  description: "Match, player and team visualisations of UEFA Euro 2024, built on StatsBomb open data.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <Nav />
+        <main>{children}</main>
+        <footer className="footer">
+          <div className="wrap" style={{ display: "flex", gap: 24, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+            <div style={{ maxWidth: 760 }}>
+              Data provided by <a href="https://statsbomb.com" target="_blank" rel="noreferrer">StatsBomb</a> via its{" "}
+              <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noreferrer">open data</a> (event data incl. xG and freeze-frames, UEFA Euro 2024).
+              Progressive-action and percentile definitions are my own. An independent project, not affiliated with or endorsed by StatsBomb or UEFA.
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {logo && <img src={`/${logo}`} alt="StatsBomb" height={28} style={{ height: 28, width: "auto" }} />}
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}

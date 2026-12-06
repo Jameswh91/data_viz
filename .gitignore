@@ -1,0 +1,5 @@
+node_modules
+.next
+data-raw
+next-env.d.ts
+*.tsbuildinfo
