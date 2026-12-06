@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPlayerDetail, getPlayersFile, getTournament } from "@/lib/data";
+import { getGks, getPlayerDetail, getPlayersFile, getSimilar, getTournament } from "@/lib/data";
+import SimilarPlayers from "@/components/SimilarPlayers";
+import GoalMouth from "@/components/GoalMouth";
 import { GRP_LABEL, METRIC_LABEL, dateLabel, signed } from "@/lib/format";
 import { slug } from "@/lib/slug";
 import Radar from "@/components/Radar";
@@ -27,6 +29,12 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   const tiles: [string, string][] = [
     ["Minutes", String(p.min)], ["Goals", String(p.goals)], ["xG", p.xg.toFixed(2)], ["Assists", String(p.assists)], ["xA", p.xa.toFixed(2)], ["Shots", String(p.shots)],
   ];
+  const gk = p.grp === "GK" ? getGks().find((g) => g.id === p.id) : undefined;
+  const sim = getSimilar();
+  const simP = sim.players.find((x) => x.id === p.id);
+  const simById = new Map(sim.players.map((x) => [x.id, x]));
+  const have = new Set(file.players.map((x) => x.id));
+  const neighbours = simP ? simP.nn.map(([nid, sc]) => { const q = simById.get(nid)!; return { id: q.id, name: q.name, team: q.team, grp: q.grp, comps: q.comps, sim: sc, href: have.has(q.id) ? `/players/${q.id}` : null, traits: q.traits.map((t) => t.label) }; }) : [];
   const best = p.pct ? [...file.metrics].sort((a, b) => p.pct![b] - p.pct![a]) : [];
   return (
     <div className="wrap" style={{ paddingTop: 40 }}>
@@ -45,13 +53,28 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
             <Radar metrics={file.metrics} pct={p.pct} per90={p.per90} group={GRP_LABEL[p.grp].toLowerCase()} n={pool} />
             <p className="fig-note">Best: {best.slice(0, 2).map((m) => `${METRIC_LABEL[m]} (${p.pct![m]})`).join(", ")}. Lowest: {best.slice(-1).map((m) => `${METRIC_LABEL[m]} (${p.pct![m]})`).join("")}.</p>
           </>) : (
-            <p className="fig-sub">{p.grp === "GK" ? "Goalkeepers aren’t profiled — the metrics here are outfield actions." : `Needs ${file.min_minutes}+ minutes for a percentile profile (${p.name} has ${p.min}).`}</p>
+            <p className="fig-sub">{p.grp === "GK" ? "Goalkeepers are profiled with shot-stopping and distribution instead — see the goal-mouth map." : `Needs ${file.min_minutes}+ minutes for a percentile profile (${p.name} has ${p.min}).`}</p>
           )}
         </div>
         <div className="fig">
-          {shots.length ? <TeamShots shots={shots} /> : <><h3 className="fig-title">Shots</h3><p className="fig-sub">No shots in this tournament.</p></>}
+          {gk ? (<>
+            <h3 className="fig-title">Shots faced</h3>
+            <p className="fig-sub">{gk.faced} on target: {gk.saves} saved, {gk.goals} conceded. Seen from the pitch, looking at the goal.</p>
+            <GoalMouth shots={gk.shots} name={p.name} />
+            <div className="stat-row" style={{ gridTemplateColumns: "repeat(3, 1fr)", marginTop: 16 }}>
+              <div><div className="v" style={{ fontSize: 24 }}>{gk.xg_all.toFixed(1)}</div><div className="l">xG faced (all {gk.shots_all} shots)</div></div>
+              <div><div className="v" style={{ fontSize: 24 }}>{gk.prevented > 0 ? "+" : "−"}{Math.abs(gk.prevented).toFixed(1)}</div><div className="l">xG faced minus goals conceded</div></div>
+              <div><div className="v" style={{ fontSize: 24 }}>{gk.long_pct != null ? gk.long_pct.toFixed(0) + "%" : "—"}</div><div className="l">of passes were long</div></div>
+            </div>
+            <p className="fig-note">Positive = conceded fewer goals than the quality of shots faced suggests. Small samples: treat it as indicative.</p>
+          </>) : shots.length ? <TeamShots shots={shots} /> : <><h3 className="fig-title">Shots</h3><p className="fig-sub">No shots in this tournament.</p></>}
         </div>
       </div>
+      {simP && (
+        <div className="section">
+          <SimilarPlayers name={p.name} grp={p.grp} traits={simP.traits.map((t) => t.label)} weak={simP.weak.map((t) => t.label)} rows={neighbours} n={sim.players.length} />
+        </div>
+      )}
       <div className="section">
         <h2 style={{ marginBottom: 16 }}>Match log</h2>
         <div className="card" style={{ padding: 8 }}><div className="tbl-wrap"><table className="tbl">

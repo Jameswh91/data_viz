@@ -64,3 +64,36 @@ export interface PlayerShot { min: number; sec: number; x: number; y: number; xg
 export interface PlayerDetail {
   id: number; shots: PlayerShot[]; log: { match: number; opp: string; min: number; date: string; stage: string }[];
 }
+
+/* ---------- extras ---------- */
+export interface SquadPlayer { id: number; name: string; num: number; grp: Grp; mins: number[]; starts: number[]; total: number }
+export interface SquadTeam {
+  matches: { id: number; end: number; opp: string; date: string; stage: string }[];
+  players: SquadPlayer[]; changes: (number | null)[]; subs: number[][];
+  metrics: { squad: number; used: number; unused: number; top11_share: number | null; avg_changes: number; subs_pg: number; avg_sub_min: number | null };
+}
+export type Squads = Record<string, SquadTeam>;
+
+export interface NetNode { id: number; name: string; num: number | null; grp: Grp | null; x: number; y: number; n: number }
+export interface NetEdge { a: number; b: number; n: number }
+export interface TeamNet { nodes: NetNode[]; edges: NetEdge[]; shape: { height: number; defline: number; length: number } | null; until: number | null }
+export interface Corner { team: string; min: number; side: 0 | 1; ex: number; ey: number; ok: boolean; short: boolean; xg: number; shots: number; goal: boolean }
+export interface MatchExtras {
+  net: Record<string, TeamNet>; press: Record<string, number[]>; wins: Record<string, number[]>;
+  tilt: Record<string, number[]>; ppda: Record<string, number | null>; corners: Corner[]; end: number;
+}
+
+export interface GkRow {
+  id: number; name: string; team: string; faced: number; saves: number; goals: number; xg_faced: number;
+  shots_all: number; xg_all: number; prevented: number; save_pct: number | null; claims: number; sweeper: number;
+  passes: number; pass_pct: number | null; long_pct: number | null;
+  shots: [number, number, 0 | 1, number, number, number][]; // [y, z, goal, xg, match, minute]
+}
+
+/* ---------- similarity (international pool) ---------- */
+export interface Trait { k: string; label: string; z: number }
+export interface SimPlayer {
+  id: number; name: string; grp: Grp; team: string; comps: string[]; min: number; x: number; y: number;
+  traits: Trait[]; weak: Trait[]; nn: [number, number][];
+}
+export interface SimilarFile { features: { k: string; label: string }[]; players: SimPlayer[]; min_minutes: number; matches: number; pool: string[] }

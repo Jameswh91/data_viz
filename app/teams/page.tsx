@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import TeamScatter from "@/components/TeamScatter";
 import TeamsTable from "@/components/TeamsTable";
-import { getTournament } from "@/lib/data";
+import SquadCompare from "@/components/SquadCompare";
+import Diverge from "@/components/Diverge";
+import { allPpda } from "@/lib/aggregate";
+import { getSquads, getTournament } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Teams" };
 
 export default function TeamsPage() {
   const t = getTournament();
+  const ppda = allPpda().sort((a, b) => a.ppda - b.ppda);
   const over = [...t.teams].sort((a, b) => (b.gf - b.xgf) - (a.gf - a.xgf));
   return (
     <div className="wrap" style={{ paddingTop: 56 }}>
@@ -22,7 +26,29 @@ export default function TeamsPage() {
         <div className="fig">
           <h3 className="fig-title">Finishing vs expectation</h3>
           <p className="fig-sub">Goals scored minus xG over the tournament. Biggest over- and under-performers.</p>
-          <Diverge rows={[...over.slice(0, 5), ...over.slice(-5)].map((x) => ({ label: x.name, v: x.gf - x.xgf }))} />
+          <Diverge rows={[...over.slice(0, 5), ...over.slice(-5)].map((x) => ({ label: x.name, v: x.gf - x.xgf }))} posLabel="Scored more than xG" negLabel="Scored fewer" />
+        </div>
+      </div>
+      <div className="section split" style={{ marginTop: 16 }}>
+        <div className="fig">
+          <h3 className="fig-title">Squad utilisation</h3>
+          <SquadCompare squads={getSquads()} teams={t.teams} />
+        </div>
+        <div className="fig">
+          <h3 className="fig-title">Who rotated, who didn’t</h3>
+          <p className="fig-sub">Open any team to see every player’s minutes in every match.</p>
+          <div className="muted" style={{ fontSize: 14, lineHeight: 1.6 }}>
+            <p>Spain made <b style={{ color: "var(--text)" }}>10 changes</b> to their starting XI for the final group game against Albania, with qualification already secured, and 10 again in the Round of 16.</p>
+            <p>England changed their starting XI by about one player a game and used just 21 of their 26 squad members.</p>
+            <p style={{ marginBottom: 0 }}>Use the toggle to compare how deep each team went into its squad, and when it made its substitutions.</p>
+          </div>
+        </div>
+      </div>
+      <div className="section" style={{ marginTop: 16 }}>
+        <div className="fig">
+          <h3 className="fig-title">Pressing intensity (PPDA)</h3>
+          <p className="fig-sub">Passes the opposition were allowed per defensive action in their own 60% of the pitch, averaged over each team’s matches. <b style={{ color: "var(--text)" }}>Lower = more aggressive pressing.</b></p>
+          <PpdaBars rows={ppda} />
         </div>
       </div>
       <div className="section">
@@ -33,21 +59,18 @@ export default function TeamsPage() {
   );
 }
 
-function Diverge({ rows }: { rows: { label: string; v: number }[] }) {
-  const max = Math.max(...rows.map((r) => Math.abs(r.v)));
+function PpdaBars({ rows }: { rows: { name: string; champion: boolean; ppda: number }[] }) {
+  const max = Math.max(...rows.map((r) => r.ppda));
   return (
-    <div role="list">
-      {rows.map((r) => (
-        <div key={r.label} role="listitem" aria-label={`${r.label} ${r.v > 0 ? "+" : ""}${r.v.toFixed(1)}`} style={{ display: "grid", gridTemplateColumns: "104px 1fr 44px", alignItems: "center", gap: 10, padding: "5px 0", fontSize: 13 }}>
-          <span>{r.label}</span>
-          <div style={{ position: "relative", height: 10 }} aria-hidden>
-            <div style={{ position: "absolute", left: "50%", top: -3, bottom: -3, width: 1, background: "#4a4b4e" }} />
-            <div style={{ position: "absolute", top: 0, height: 10, borderRadius: r.v > 0 ? "0 5px 5px 0" : "5px 0 0 5px", background: r.v > 0 ? "var(--s1)" : "var(--s2)", width: `${(Math.abs(r.v) / max) * 50}%`, [r.v > 0 ? "left" : "right"]: "50%" }} />
-          </div>
-          <span className="num" style={{ textAlign: "right", fontSize: 12 }}>{r.v > 0 ? "+" : "−"}{Math.abs(r.v).toFixed(1)}</span>
+    <div role="list" style={{ columnCount: 2, columnGap: 40 }}>
+      {rows.map((r, i) => (
+        <div key={r.name} role="listitem" aria-label={`${i + 1}. ${r.name} ${r.ppda.toFixed(1)}`} style={{ display: "grid", gridTemplateColumns: "22px 112px 1fr 40px", gap: 8, alignItems: "center", padding: "4px 0", fontSize: 13, breakInside: "avoid" }}>
+          <span className="num muted" style={{ fontSize: 11 }}>{i + 1}</span>
+          <span style={{ fontWeight: r.champion ? 700 : 400, color: r.champion ? "var(--text)" : "var(--text-2)" }}>{r.name}</span>
+          <span aria-hidden style={{ display: "block", height: 10 }}><i style={{ display: "block", height: 10, width: `${(r.ppda / max) * 100}%`, borderRadius: "0 5px 5px 0", background: r.champion ? "var(--s1)" : "var(--mute)" }} /></span>
+          <span className="num" style={{ textAlign: "right", fontSize: 12 }}>{r.ppda.toFixed(1)}</span>
         </div>
       ))}
-      <div className="legend" style={{ marginTop: 12, marginBottom: 0 }}><span><i style={{ background: "var(--s1)" }} /> Scored more than xG</span><span><i style={{ background: "var(--s2)" }} /> Scored fewer</span></div>
     </div>
   );
 }

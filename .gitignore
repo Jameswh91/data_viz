@@ -4,3 +4,4 @@ data-raw
 next-env.d.ts
 *.tsbuildinfo
 linkedin/
+data-raw-intl

@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getMatch, getPlayersFile, getTournament, teamBySlug } from "@/lib/data";
+import { getMatch, getPlayersFile, getSquads, getTournament, teamBySlug } from "@/lib/data";
+import SquadMatrix from "@/components/SquadMatrix";
+import SubTimings from "@/components/SubTimings";
+import Heatmap, { RampLegend } from "@/components/Heatmap";
+import CornerMap from "@/components/CornerMap";
+import { teamExtras } from "@/lib/aggregate";
 import { slug } from "@/lib/slug";
 import { dateLabel, signed } from "@/lib/format";
 import TeamShots from "@/components/TeamShots";
@@ -54,6 +59,42 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
           <TeamShots shots={shots} />
         </div>
       </div>
+      {(() => {
+        const sq = getSquads()[team.name];
+        const m = sq.metrics;
+        return (
+          <div className="section">
+            <div className="section-head"><div><h2>Squad utilisation</h2>
+              <p>{m.used} of {m.squad} squad members played. The 11 most-used players covered {((m.top11_share ?? 0) * 100).toFixed(0)}% of available minutes, with an average of {m.avg_changes.toFixed(1)} changes to the starting XI between matches.</p></div></div>
+            <div className="split" style={{ gridTemplateColumns: "minmax(0,1.6fr) minmax(0,1fr)" }}>
+              <div className="fig"><h3 className="fig-title">Minutes matrix</h3><p className="fig-sub">Every squad member, every match.</p><SquadMatrix team={sq} codes={tour.codes} teamName={team.name} /></div>
+              <div className="fig"><h3 className="fig-title">Substitutions</h3><p className="fig-sub">Minute of each change, match by match.</p><SubTimings team={sq} codes={tour.codes} /></div>
+            </div>
+          </div>
+        );
+      })()}
+      {(() => {
+        const ex = teamExtras(team.name);
+        const corners = ex.corners;
+        const withShot = corners.filter((c) => c.shots > 0).length;
+        const cxg = corners.reduce((a, c) => a + c.xg, 0);
+        const cg = corners.filter((c) => c.goal).length;
+        return (<>
+          <div className="section">
+            <div className="section-head"><div><h2>Pressing and ball-winning</h2>
+              <p>{ex.ppda != null ? <>Average PPDA of <b style={{ color: "var(--text)" }}>{ex.ppda.toFixed(1)}</b> (lower = more aggressive pressing). </> : null}Maps are totals across {ex.n} matches; the team attacks left to right.</p></div></div>
+            <div className="split" style={{ gridTemplateColumns: "1fr 1fr" }}>
+              <div className="fig"><h3 className="fig-title">Where they pressed</h3><p className="fig-sub">{ex.press.reduce((a, b) => a + b, 0)} pressures.</p><Heatmap grid={ex.press} label={`${team.name} pressures`} unit="pressures" per={ex.n} /><RampLegend low="fewer" high="more" /></div>
+              <div className="fig"><h3 className="fig-title">Where they won the ball</h3><p className="fig-sub">{ex.wins.reduce((a, b) => a + b, 0)} recoveries, interceptions and tackles won.</p><Heatmap grid={ex.wins} label={`${team.name} ball wins`} unit="ball wins" per={ex.n} /><RampLegend low="fewer" high="more" /></div>
+            </div>
+          </div>
+          <div className="section">
+            <div className="section-head"><div><h2>Corners</h2>
+              <p>{corners.length} corners; {withShot} led to a shot ({corners.length ? ((100 * withShot) / corners.length).toFixed(0) : 0}%), {cxg.toFixed(2)} xG in total, {cg} goal{cg === 1 ? "" : "s"}. Short corners are not drawn.</p></div></div>
+            <div className="fig" style={{ maxWidth: 560 }}><h3 className="fig-title">Delivery map</h3><p className="fig-sub">Each line runs from the corner flag to where the ball landed.</p><CornerMap corners={corners} color="var(--s1)" /></div>
+          </div>
+        </>);
+      })()}
       <div className="section">
         <h2 style={{ marginBottom: 16 }}>Most-used players</h2>
         <div className="card" style={{ padding: 8 }}>

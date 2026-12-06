@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getMatch, getTournament } from "@/lib/data";
+import { getExtras, getMatch, getTournament } from "@/lib/data";
+import PassNetworks from "@/components/PassNetwork";
+import TiltChart from "@/components/TiltChart";
+import Heatmap, { RampLegend } from "@/components/Heatmap";
 import { dateLabel } from "@/lib/format";
 import MatchViz from "@/components/MatchViz";
 import XgRace from "@/components/XgRace";
@@ -45,6 +48,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   const t = getTournament();
   if (!t.matches.some((m) => String(m.id) === id)) notFound();
   const m = getMatch(id);
+  const x = getExtras(id);
   const goalsOf = (team: string) => m.goals.filter((g) => g.team === team);
   const gl = (g: (typeof m.goals)[number]) => (
     <div key={`${g.min}${g.player}`}><b>{g.og ? "Own goal" : g.player}</b> {g.min}′{g.pen ? " (pen)" : ""}{g.ast ? <span> · assist {g.ast}</span> : null}</div>
@@ -84,6 +88,29 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           <h3 className="fig-title">Match stats</h3>
           <p className="fig-sub">Open play and set pieces, excluding the shoot-out.</p>
           <StatBars home={m.home} away={m.away} hs={m.stats[m.home]} as={m.stats[m.away]} />
+        </div>
+      </div>
+
+      <div className="section" style={{ marginTop: 16 }}>
+        <PassNetworks home={m.home} away={m.away} nets={x.net} />
+      </div>
+
+      <div className="section" style={{ marginTop: 16 }}>
+        <div className="fig">
+          <h3 className="fig-title">Territory and pressing</h3>
+          <p className="fig-sub">Who held the final third, and where each team pressed.{" "}
+            PPDA (passes allowed per defensive action; lower = more aggressive pressing): <b style={{ color: "var(--text)" }}>{m.home} {x.ppda[m.home] ?? "—"}</b> · <b style={{ color: "var(--text)" }}>{m.away} {x.ppda[m.away] ?? "—"}</b>.</p>
+          <TiltChart home={m.home} away={m.away} tilt={x.tilt} end={x.end} codes={t.codes} />
+          <div className="grid2" style={{ gap: 28, marginTop: 24 }}>
+            {[m.home, m.away].map((tm) => (
+              <div key={tm}>
+                <div style={{ font: "600 14px var(--sans)", marginBottom: 6 }}>{tm}: pressures ({x.press[tm].reduce((a, b) => a + b, 0)})</div>
+                <Heatmap grid={x.press[tm]} label={`${tm} pressures`} unit="pressures" />
+              </div>
+            ))}
+          </div>
+          <RampLegend low="fewer" high="more pressures" />
+          <p className="fig-note">Pressures are shown from each team’s own perspective: it defends the left side and attacks right.</p>
         </div>
       </div>
 
