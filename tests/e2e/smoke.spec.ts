@@ -75,6 +75,6 @@ test("an unknown page shows the not-found screen", async ({ page }) => {
 test("StatsBomb is credited in the footer on every page", async ({ page }) => {
   for (const p of PAGES) {
     await page.goto(p.path);
-    await expect(page.locator("footer").getByRole("link", { name: "StatsBomb" }).first()).toBeVisible();
+    await expect(page.locator("footer").getByRole("link", { name: /Hudl StatsBomb/ }).first()).toBeVisible();
   }
 });

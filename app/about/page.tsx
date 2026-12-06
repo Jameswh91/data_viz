@@ -47,7 +47,7 @@ export default function About() {
 
       <H>The data</H>
       <p>
-        Event data from <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>StatsBomb’s open data</a>: every pass, shot, carry and defensive action, with an xG value and the positions of nearby players for each shot.
+        Event data from <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noreferrer" style={{ textDecoration: "underline" }}>Hudl StatsBomb’s open data</a>: every pass, shot, carry and defensive action, with an xG value and the positions of nearby players for each shot.
         Euro 2024 covers {t.matches.length} matches. The player-similarity feature adds Euro 2020, the 2018 and 2022 World Cups, Copa América 2024 and AFCON 2023 ({sim.matches} matches in all).
         Penalty shoot-outs are excluded from every shot and xG figure.
       </p>
@@ -93,7 +93,7 @@ export default function About() {
       </ul>
 
       <p className="muted" style={{ marginTop: 40 }}>
-        Data © StatsBomb, used under their open-data licence. An independent project, not affiliated with or endorsed by StatsBomb, UEFA, FIFA, CONMEBOL or CAF.{" "}
+        Data © Hudl StatsBomb, used under their open-data licence. An independent project, not affiliated with or endorsed by Hudl StatsBomb, UEFA, FIFA, CONMEBOL or CAF.{" "}
         <Link href="/story" style={{ textDecoration: "underline" }}>Read the Spain story →</Link>
       </p>
     </div>
