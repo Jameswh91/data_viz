@@ -7,7 +7,9 @@ export interface Neighbour { id: number; name: string; team: string; grp: string
 
 export default function SimilarPlayers({ name, grp, traits, weak, rows, n }: { name: string; grp: string; traits: string[]; weak: string[]; rows: Neighbour[]; n: number }) {
   const [same, setSame] = useState(true);
-  const shown = (same ? rows.filter((r) => r.grp === grp) : rows).slice(0, 8);
+  const filt = rows.filter((r) => r.grp === grp);
+  const fallback = same && filt.length < 5; // hybrid roles (e.g. wing-backs listed as midfielders) have few true position matches
+  const shown = (same && !fallback ? filt : rows).slice(0, 8);
   return (
     <div className="fig">
       <h3 className="fig-title">Players who play like {name}</h3>
@@ -20,6 +22,7 @@ export default function SimilarPlayers({ name, grp, traits, weak, rows, n }: { n
         <button aria-pressed={!same} onClick={() => setSame(false)}>Any position</button>
         <button aria-pressed={same} onClick={() => setSame(true)}>Same position ({GRP_LABEL[grp]?.toLowerCase()})</button>
       </div>
+      {fallback && <p className="fig-note" style={{ marginTop: 0 }}>Few players in this position share this profile, so all positions are shown.</p>}
       <ol className="sim-list">
         {shown.map((r) => (
           <li key={r.id}>
